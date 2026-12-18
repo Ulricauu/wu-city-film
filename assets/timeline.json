@@ -1,0 +1,275 @@
+{
+  "source": "https://x.com/xin_pai88825/status/2131961768876691662",
+  "width": 3840,
+  "height": 2160,
+  "fps": 25,
+  "total_frames": 502,
+  "shots": [
+    {
+      "id": 1,
+      "reference": "南澳海潮",
+      "start": 0,
+      "end": 32,
+      "rate": 0.00092
+    },
+    {
+      "id": 2,
+      "reference": "海蚝壳",
+      "start": 32,
+      "end": 58,
+      "rate": 0.0012
+    },
+    {
+      "id": 3,
+      "reference": "蚝烙",
+      "start": 58,
+      "end": 84,
+      "rate": 0
+    },
+    {
+      "id": 4,
+      "reference": "竹抄网",
+      "start": 84,
+      "end": 95,
+      "rate": 0.0012
+    },
+    {
+      "id": 5,
+      "reference": "渔船",
+      "start": 95,
+      "end": 101,
+      "rate": 0.0012
+    },
+    {
+      "id": 6,
+      "reference": "海盐",
+      "start": 101,
+      "end": 107,
+      "rate": 0.0012
+    },
+    {
+      "id": 7,
+      "reference": "潮汕狮头鹅",
+      "start": 107,
+      "end": 120,
+      "rate": 0
+    },
+    {
+      "id": 8,
+      "reference": "普宁豆干",
+      "start": 120,
+      "end": 135,
+      "rate": 0.0012
+    },
+    {
+      "id": 9,
+      "reference": "无米粿",
+      "start": 135,
+      "end": 148,
+      "rate": 0.0012
+    },
+    {
+      "id": 10,
+      "reference": "红桃粿",
+      "start": 148,
+      "end": 162,
+      "rate": 0.0012
+    },
+    {
+      "id": 11,
+      "reference": "婚俗喜盘",
+      "start": 162,
+      "end": 177,
+      "rate": 0.0012
+    },
+    {
+      "id": 12,
+      "reference": "圣杯",
+      "start": 177,
+      "end": 190,
+      "rate": 0.0012
+    },
+    {
+      "id": 13,
+      "reference": "潮州油纸灯笼",
+      "start": 190,
+      "end": 204,
+      "rate": 0
+    },
+    {
+      "id": 14,
+      "reference": "英歌脸谱",
+      "start": 204,
+      "end": 219,
+      "rate": 0.0012
+    },
+    {
+      "id": 15,
+      "reference": "大鼓",
+      "start": 219,
+      "end": 227,
+      "rate": 0.0012
+    },
+    {
+      "id": 16,
+      "reference": "潮剧头饰",
+      "start": 227,
+      "end": 237,
+      "rate": 0.0012
+    },
+    {
+      "id": 17,
+      "reference": "潮绣",
+      "start": 237,
+      "end": 245,
+      "rate": 0.0012
+    },
+    {
+      "id": 18,
+      "reference": "金漆木雕",
+      "start": 245,
+      "end": 256,
+      "rate": 0.0012
+    },
+    {
+      "id": 19,
+      "reference": "石雕",
+      "start": 256,
+      "end": 268,
+      "rate": 0.0012
+    },
+    {
+      "id": 20,
+      "reference": "揭阳玉镯",
+      "start": 268,
+      "end": 276,
+      "rate": 0.0012
+    },
+    {
+      "id": 21,
+      "reference": "嵌瓷",
+      "start": 276,
+      "end": 286,
+      "rate": 0.0012
+    },
+    {
+      "id": 22,
+      "reference": "青瓦",
+      "start": 286,
+      "end": 294,
+      "rate": 0.0012
+    },
+    {
+      "id": 23,
+      "reference": "汕头骑楼",
+      "start": 294,
+      "end": 302,
+      "rate": 0.0012
+    },
+    {
+      "id": 24,
+      "reference": "牛肉火锅",
+      "start": 302,
+      "end": 313,
+      "rate": 0
+    },
+    {
+      "id": 25,
+      "reference": "沙茶酱",
+      "start": 313,
+      "end": 320,
+      "rate": 0.0012
+    },
+    {
+      "id": 26,
+      "reference": "牛肉丸",
+      "start": 320,
+      "end": 326,
+      "rate": 0.0012
+    },
+    {
+      "id": 27,
+      "reference": "粿条汤",
+      "start": 326,
+      "end": 334,
+      "rate": 0.0012
+    },
+    {
+      "id": 28,
+      "reference": "木粿印",
+      "start": 334,
+      "end": 342,
+      "rate": 0.0012
+    },
+    {
+      "id": 29,
+      "reference": "朥饼",
+      "start": 342,
+      "end": 349,
+      "rate": 0.0012
+    },
+    {
+      "id": 30,
+      "reference": "潮州柑",
+      "start": 349,
+      "end": 357,
+      "rate": 0.0012
+    },
+    {
+      "id": 31,
+      "reference": "竹蒸笼",
+      "start": 357,
+      "end": 363,
+      "rate": 0.0012
+    },
+    {
+      "id": 32,
+      "reference": "凤凰山",
+      "start": 363,
+      "end": 370,
+      "rate": 0.0012
+    },
+    {
+      "id": 33,
+      "reference": "茶青",
+      "start": 370,
+      "end": 377,
+      "rate": 0.0012
+    },
+    {
+      "id": 34,
+      "reference": "凤凰单丛",
+      "start": 377,
+      "end": 384,
+      "rate": 0.0012
+    },
+    {
+      "id": 35,
+      "reference": "炭炉",
+      "start": 384,
+      "end": 390,
+      "rate": 0.0012
+    },
+    {
+      "id": 36,
+      "reference": "朱泥壶",
+      "start": 390,
+      "end": 395,
+      "rate": 0.0012
+    },
+    {
+      "id": 37,
+      "reference": "青花盖碗",
+      "start": 395,
+      "end": 400,
+      "rate": 0.0012
+    },
+    {
+      "id": 38,
+      "reference": "一盏潮汕",
+      "start": 400,
+      "end": 502,
+      "rate": 0
+    }
+  ]
+}

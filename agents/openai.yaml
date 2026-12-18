@@ -1,0 +1,6 @@
+interface:
+  display_name: "wu-城市宣传片"
+  short_description: "输入城市名，调研本地特色并按固定的三十八镜节奏制作同款 4K 宣传片"
+  default_prompt: "用 $wu-city-film 为我指定的城市制作同款 4K 城市宣传片。"
+policy:
+  allow_implicit_invocation: true

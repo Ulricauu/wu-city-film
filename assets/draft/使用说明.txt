@@ -1,0 +1,32 @@
+城市宣传片剪映草稿
+
+将 build.py、schema.json 和本说明一起复制到项目的 jianying_draft 文件夹。脚本需要 Python 3.11 或更新版本、PyAV 和 Pillow。请在已具备这些依赖的环境中运行。
+
+在项目根目录的 recipe.json 中填写 city、title、draft_name。前两项记录城市与片名。draft_name 决定草稿名和子文件夹名，使用一个有效的文件夹名，避免路径分隔符、末尾空格或句点。每个独立草稿目录保存一个基础版本。
+
+配方还需提供 width、height、fps、total_frames、shots 以及相对于项目根目录的音频路径 audio。可用 audio_name 命名音轨。确实无声的项目可以填写 silent 为 true 并省略 audio。
+
+shots 每项包含唯一 id、景名 name、起帧 start、结束帧 end 和静帧路径 image。帧号从 0 起算，包含起帧，结束帧归下一镜。第一镜从 0 开始，镜头连续，最后一镜的 end 等于 total_frames。可在顶层填写完整无字视频的 render 相对路径，也可为每镜分别填写 render。共用视频默认按全片时间切分，独立视频默认从 0 开始。特殊情况通过 source_start 指定来源视频的起始帧。
+
+如有独立字幕，在镜头的 overlay 填写透明 PNG 相对路径，画幅比例与项目一致。overlay_start 和 overlay_end 使用全片绝对帧号，默认覆盖该镜头。overlay_fade_frames 控制淡入长度。淡入长度为 9 时，起帧透明，下一帧不透明度为九分之一，第九帧偏移处全显。主视频已经合成字幕时，可用顶层 overlay_burned_in 为 true 关闭备用字幕图层。
+
+在 jianying_draft 中执行以下命令。
+
+python .\build.py
+新建草稿、独立索引和检查报告。素材副本放在草稿内的 Resources 目录。重复运行会复核已有工程，保留原有文件。
+
+python .\build.py --check
+复核项目编号、素材摘要、源文件范围、字幕淡入和各轨道的时间线。检查使用草稿自带的 timeline.json 和素材副本。
+
+python .\build.py --version V2
+根据上级目录当前的 recipe.json 和素材，在 editions\V2 新建版本。可用 python .\build.py --check --version V2 检查该版本。
+
+python .\build.py --relink V3
+剪映工程记录本机绝对路径。转移整个 jianying_draft 文件夹后，用此命令从基础版的 timeline.json 和 Resources 在 editions\V3 重建一份新副本。重建只保留初始配方，不含后续在编辑器内的手工修改。
+
+python .\build.py --self-test
+在本目录内用临时短片检查脚本能力，完成后自动清理临时样片。
+
+主轨已按镜头切开，运镜、光影和转场已渲染进画面。静帧备选轨默认隐藏，字幕图层可逐段调整位置和时长。主画面原声静音，音乐独立成轨。若移动或替换镜头，请同时检查相邻转场和音乐卡点。
+
+请完整保留 jianying_draft 文件夹。root_meta_info.json 仅供独立草稿核对，请勿替换剪映原生索引。脚本不会注册到剪映首页。draft_check.json 记录文件和时间线检查结果，实际兼容性仍需在剪映内确认。
