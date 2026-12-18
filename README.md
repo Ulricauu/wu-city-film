@@ -1,14 +1,23 @@
 # wu-city-film
 
-输入一个城市名，制作一支 20 秒的 4K 城市宣传片。给 Codex 的提示可以短到一行。
+输入一个城市名，让 Codex 用 38 张独立静帧和代码动画，做一支 20 秒的 4K 城市宣传片。
+
+| **《一盏杭州》** | **《一盏成都》** |
+| :---: | :---: |
+| [![杭州宣传片动态预览，西湖晨雾、钱江灯光秀与一盏龙井](showcase/hangzhou.webp)](https://github.com/Ulricauu/wu-city-film/raw/refs/heads/demo-videos/showcase/hangzhou-4k.mp4) | [![成都宣传片动态预览，雪山、大熊猫与盖碗茉莉花茶](showcase/chengdu.webp)](https://github.com/Ulricauu/wu-city-film/raw/refs/heads/demo-videos/showcase/chengdu-4k.mp4) |
+| [下载杭州 · 4K 有声 MP4](https://github.com/Ulricauu/wu-city-film/raw/refs/heads/demo-videos/showcase/hangzhou-4k.mp4) | [下载成都 · 4K 有声 MP4](https://github.com/Ulricauu/wu-city-film/raw/refs/heads/demo-videos/showcase/chengdu-4k.mp4) |
+
+试着盯住画面中间那条弧线。杭州的拱宸桥接上了钱江新城的“大金球”，成都的雪山掠过都江堰，接到大熊猫毛茸茸的额头。两支片子在相同的 37 个切点换景，最后一滴水同时落进茶盏。
+
+上方动图静音循环，保留全部镜头和切点。有声版沿用两条成片的画面，配乐由[开源版代码](scripts/soundtrack.py)合成。
+
+## 试一座城市
 
 ```text
 $wu-city-film 成都
 ```
 
-**38 张独立静帧 · 37 次轮廓匹配硬切 · 502 帧 · 3840 × 2160 · 25 fps**
-
-这套剪法让一道弧线贯穿全片。在成都，雪山的山脊可以接到熊猫的额头，再切到火锅的锅沿。最后一镜停在茶盏上，一滴水落下，片名浮现。换一座城市，重新取材和生成每一镜，保留同一条时间线。
+**38 镜 · 502 帧 · 3840 × 2160 · 25 fps**
 
 ## 谁来完成哪些步骤
 
@@ -25,11 +34,13 @@ $wu-city-film 成都
 
 需要 Python 3.11 或更高版本、FFmpeg 命令行、可显示简体中文的字体和带网页搜索、图片生成能力的 Codex。下面的命令将仓库放进 [Codex 个人技能目录](https://learn.chatgpt.com/docs/build-skills)。如果已安装同名技能，先保留原目录，避免两份同时启用。
 
+下面只克隆主分支，跳过单独存放的演示视频。
+
 Windows PowerShell
 
 ```powershell
 $skill = Join-Path $HOME '.agents\skills\wu-city-film'
-git clone https://github.com/Ulricauu/wu-city-film.git $skill
+git clone --single-branch --depth 1 https://github.com/Ulricauu/wu-city-film.git $skill
 python -m venv "$skill\.venv"
 $py = Join-Path $skill '.venv\Scripts\python.exe'
 & $py -m pip install -r "$skill\requirements.txt"
@@ -40,7 +51,7 @@ macOS 或 Linux
 
 ```sh
 skill="$HOME/.agents/skills/wu-city-film"
-git clone https://github.com/Ulricauu/wu-city-film.git "$skill"
+git clone --single-branch --depth 1 https://github.com/Ulricauu/wu-city-film.git "$skill"
 python3 -m venv "$skill/.venv"
 "$skill/.venv/bin/python" -m pip install -r "$skill/requirements.txt"
 "$skill/.venv/bin/python" -B "$skill/scripts/city.py" doctor
