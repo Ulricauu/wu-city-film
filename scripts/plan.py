@@ -2,9 +2,6 @@
 import json, re, csv, shutil, hashlib, math, os
 from pathlib import Path
 from urllib.parse import urlsplit
-from PIL import Image, ImageDraw, ImageFont
-import cv2 as cv
-import numpy as np
 
 BASE=Path(__file__).resolve().parents[1]
 ASSETS=BASE/'assets'
@@ -91,23 +88,96 @@ def prompts():
     for x in b['shots']:
         i=x['id'];d=location(i);d.mkdir(exist_ok=True,parents=True)
         content=prompt(b,x)
-        (d/'prompt.txt').write_text(content,encoding='utf-8')
+        p=d/'prompt.txt'
+        if not matches_prompt(p,content):
+            p.write_text(content,encoding='utf-8')
         info.append(f"* {i:02d} {x['name']}，{x['contour']}。依据 {'、'.join(x['sources'])}")
     Path('research/取材记录.md').write_text('\n'.join(info)+'\n',encoding='utf-8')
-    missing=[i for i in range(1,39) if not current(i)]
-    print('尚需独立生成或更新的镜号',missing)
+    export_pending(b)
     return b
+
+def matches_prompt(path,expected):
+    try:
+        return path.is_file() and path.read_text('utf-8')==expected
+    except UnicodeDecodeError:
+        return False
+
 def current(i):
     d=location(i);tag=d/'source.json';p=d/'prompt.txt';im=d/'still.png'
-    return all(x.is_file() for x in [p,tag,im]) and read(tag)=={'prompt':digest(p),'image':digest(im)}
-def ingest(paths):
+    try:
+        return all(x.is_file() for x in [p,tag,im]) and read(tag)=={'prompt':digest(p),'image':digest(im)}
+    except (json.JSONDecodeError,UnicodeDecodeError):
+        return False
+
+def status(b=None):
+    """Read-only. An incomplete brief cannot attest to the validity of existing images."""
+    result=dict(ready=[],missing=[],stale=[],refresh=[],unverified=[],brief_error=None)
+    if b is None:
+        try:
+            b,_=validate()
+        except (ValueError,KeyError,TypeError,FileNotFoundError) as exc:
+            result['brief_error']=str(exc)
+    for i in range(1,39):
+        d=location(i)
+        if b and not matches_prompt(d/'prompt.txt',prompt(b,b['shots'][i-1])):
+            result['refresh'].append(i)
+        if not (d/'still.png').is_file():
+            result['missing'].append(i)
+        elif b is None:
+            result['unverified'].append(i)
+        elif i in result['refresh'] or not current(i):
+            result['stale'].append(i)
+        else:
+            result['ready'].append(i)
+    return result
+
+def export_pending(b):
+    # Rebuild from the job on disk. Never treat an old export as the source of truth.
+    pending=[]
+    ready=set(status(b)['ready'])
+    for x in b['shots']:
+        i=x['id']
+        if i not in ready:
+            pending.append(dict(id=i,filename=f'{i:02}.png',name=x['name'],prompt=prompt(b,x)))
+    save('image-tasks.json',dict(city=b['city'],format='PNG, 16:9, at least 1280x720',pending=pending))
+    print('待补镜号',[x['id'] for x in pending],'清单',Path('image-tasks.json').resolve())
+
+def ingest_folder(folder):
+    """Only fill pending slots. Explicit --map remains available for deliberate replacements."""
+    if not folder.is_dir():
+        raise ValueError('请提供独立静帧所在目录')
+    found={}
+    for src in folder.iterdir():
+        if not re.fullmatch(r'(0[1-9]|[12][0-9]|3[0-8])\.png',src.name,re.I):
+            continue
+        i=int(src.stem)
+        if i in found or src.is_symlink() or not src.is_file():
+            raise ValueError(f'镜 {i} 请提供唯一的普通 PNG 文件')
+        found[i]=src
+    if not found:
+        raise ValueError('未找到 01.png 至 38.png，请按两位镜号命名')
     b,_=validate()
-    if not paths:raise ValueError('素材映射为空')
+    state=status(b)
+    if state['refresh']:
+        raise ValueError(f"请先执行 prompts 更新镜号 {state['refresh']}")
+    paths={i:found[i] for i in sorted(found) if i not in state['ready']}
+    if paths:
+        ingest(paths)
+    else:
+        print('目录中对应的镜头均已归档，保留原图。')
+        export_pending(b)
+
+def ingest(paths):
+    from PIL import Image
+    b,_=validate()
+    if not isinstance(paths,dict) or not paths:raise ValueError('请提供非空的镜号与路径映射')
+    batch={}
     for key,src in paths.items():
         i=int(key)
         if i not in range(1,39):raise ValueError(f'镜号 {i} 无效')
-        d=location(i);p=d/'prompt.txt';im=d/'still.png';tag=d/'source.json'
-        if not p.exists() or p.read_text('utf-8')!=prompt(b,b['shots'][i-1]):raise ValueError(f'镜 {i} 请先更新 prompts')
+        if i in batch:raise ValueError(f'镜号 {i} 重复')
+        d=location(i);p=d/'prompt.txt';im=d/'still.png'
+        if not matches_prompt(p,prompt(b,b['shots'][i-1])):raise ValueError(f'镜 {i} 请先更新 prompts')
         src=Path(src).resolve(strict=True)
         with Image.open(src) as f:
             if f.format!='PNG' or f.width<1280 or f.height<720 or abs(f.width/f.height-16/9)>.08:
@@ -115,7 +185,10 @@ def ingest(paths):
             f.verify()
         h=digest(src);ph=digest(p)
         if im.exists() and digest(im)==h and not current(i):
-            raise ValueError(f'镜 {i} 提示词已更改，请单独重新生图')
+            raise ValueError(f'镜 {i} 旧图与当前提示词或归档记录不符，请检查原件和 source.json，必要时单独补图')
+        batch[i]=(src,h,ph)
+    for i,(src,h,ph) in batch.items():
+        d=location(i);p=d/'prompt.txt';im=d/'still.png';tag=d/'source.json'
         if im.exists() and digest(im)!=h:
             bak=d/'versions'/digest(im)[:16];bak.mkdir(exist_ok=True,parents=True)
             for a in [im,tag,d/'used-prompt.txt']:
@@ -123,11 +196,13 @@ def ingest(paths):
         if not im.exists() or im.resolve()!=src:shutil.copyfile(src,im)
         shutil.copyfile(p,d/'used-prompt.txt')
         save(tag,{'prompt':ph,'image':h})
-    print('已归档',len(paths),'镜。剩余', [i for i in range(1,39) if not current(i)])
+    print('已归档',len(paths),'镜。')
+    export_pending(b)
 
 def clock(f):
     return f'00:00:{f//25:02d},{(f%25)*40:03d}'
 def overlay(k,label,dark,font_path):
+    from PIL import Image, ImageDraw, ImageFont
     final=k==38
     size,center,gap=(174,859,17) if final else (124,891,2)
     size=min(size,(3000//len(label))-gap)
@@ -143,6 +218,7 @@ def overlay(k,label,dark,font_path):
     o.paste(tile,(1920-tile.width//2,center-tile.height//2))
     o.save('overlay/%02d.png'%k,compress_level=2)
 def prepare(font):
+    import cv2 as cv
     from alignment import measure
     b,m=validate()
     missing=[i for i in range(1,39) if not current(i)]

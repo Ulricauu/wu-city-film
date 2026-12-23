@@ -22,8 +22,15 @@ def song():
     raise FileNotFoundError('用 WU_CITY_FONT 指向已有的中文宋体文件')
 def run(*args):
     subprocess.run(list(map(str,args)),check=True)
+def image_notice():
+    print('本地流程无需 OPENAI_API_KEY。内置生图工具由当前会话确认，脚本不检测权限或额度。')
+
 def probe():
+    image_notice()
     import av
+    import cv2 as cv
+    import numpy
+    import PIL.ImageFont
     check_template()
     av.codec.Codec('libx264','w')
     ff=ffmpeg()
@@ -45,6 +52,7 @@ def inspect_music(path):
 
 def local_guide(path):
     import av
+    import cv2 as cv
     from gallery import gallery
     with av.open(str(path)) as src:
         count=0
@@ -101,7 +109,9 @@ def open_job(job):
     root=job.resolve(strict=True)
     if not (root/'.city-film.json').is_file():raise ValueError('请传入 init 返回的工作目录')
     os.chdir(root);meta=read('.city-film.json')
-    if meta.get('version')!=2 or not re.fullmatch(r'\d{6}-city-'+re.escape(city_name(meta['city']))+r'-\d{2,3}\.mp4',meta['output']):
+    if meta.get('version')!=2:
+        raise ValueError('项目格式与当前脚本不匹配，请用与原任务匹配的技能版本。保留原目录，无需重新初始化。')
+    if not re.fullmatch(r'\d{6}-city-'+re.escape(city_name(meta['city']))+r'-\d{2,3}\.mp4',meta['output']):
         raise ValueError('工作目录元数据无效')
     if digest('sound/music.m4a')!=meta['audio_sha256']:raise ValueError('项目配乐已更改，请恢复原文件或新建项目')
     check_template()
@@ -162,6 +172,34 @@ def draft():
     script=bundle/'build.py'
     run(sys.executable,'-P','-B',script)
     run(sys.executable,'-P','-B',script,'--check')
+def show_status(meta,as_json):
+    state=status()
+    has_video=Path(meta['output']).is_file()
+    if state['brief_error']:step='brief'
+    elif has_video:step='verify'
+    elif state['refresh']:step='prompts'
+    elif len(state['ready'])<38:step='ingest'
+    else:step='preview'
+    if as_json:
+        print(json.dumps(dict(city=meta['city'],job=str(Path.cwd()),has_video=has_video,
+                              next_step=step,**state),ensure_ascii=False))
+        return
+    print('城市',meta['city'],'JOB='+str(Path.cwd()))
+    image_notice()
+    if step=='brief':
+        print('请先核实调研与分镜，完善原 brief.json。',state['brief_error'])
+        print('已有静帧待核对',state['unverified'],'缺图',state['missing'])
+        return
+    print('归档有效',len(state['ready']),'/ 38。缺图',state['missing'],'需复核',state['stale'])
+    if step=='verify':
+        print('已有 MP4，请保留原片并运行 verify。')
+    elif step=='prompts':
+        print('请先运行 prompts 更新提示词，再复查镜号',state['refresh'])
+    elif step=='preview':
+        print('请运行 preview 检查重复画面、构图与字幕。')
+    else:
+        print('运行 prompts 刷新 image-tasks.json，仅补待处理镜号。可用 ingest --folder 导入现有素材。')
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(required=True,dest='action')
@@ -169,16 +207,25 @@ def main():
     x=sub.add_parser('init');x.add_argument('city');x.add_argument('--root',type=Path,default=Path('work'))
     x.add_argument('--audio',type=Path,help='自备有使用权的 20.096 秒 48 kHz 双声道 AAC M4A')
     x.add_argument('--guide',type=Path,help='自备 502 帧 25 fps 参考视频，只用于比对')
-    for k in ['prompts','ingest','preview','make','verify','draft','extras']:
+    for k in ['status','prompts','ingest','preview','make','verify','draft','extras']:
         x=sub.add_parser(k);x.add_argument('--job',type=Path,required=True)
-        if k=='ingest':x.add_argument('--map',type=Path,required=True)
+        if k=='status':x.add_argument('--json',action='store_true',help='以 JSON 返回进度和下一步')
+        if k=='ingest':
+            source=x.add_mutually_exclusive_group(required=True)
+            source.add_argument('--map',type=Path,help='镜号与图片绝对路径的 JSON 映射')
+            source.add_argument('--folder',type=Path,help='从 01.png 至 38.png 中补齐待处理镜头')
     args=parser.parse_args();k=args.action
     if k=='doctor':probe();return
     if k=='init':init(args.city,args.root.resolve(),args.audio,args.guide);return
-    if k=='ingest':paths=read(args.map)
+    if k=='ingest':
+        if args.folder:folder=args.folder.resolve(strict=True)
+        else:paths=read(args.map)
     m=open_job(args.job)
+    if k=='status':show_status(m,args.json)
     if k=='prompts':prompts()
-    if k=='ingest':ingest(paths)
+    if k=='ingest':
+        if args.folder:ingest_folder(folder)
+        else:ingest(paths)
     if k in ('preview','make'):
         if k=='make' and Path(m['output']).exists():
             raise ValueError('成片已存在。复验使用 verify，修改请用 init 创建新任务，保留已有作品。')
